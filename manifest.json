@@ -1,11 +1,27 @@
 {
+  "id": "/Trabajocontrol/",
   "name": "TrabajoControl",
   "short_name": "TrabajoControl",
-  "id": "/Trabajocontrol/",
+  "description": "Gestiona clientes, trabajos, presupuestos, facturas y gastos desde tu móvil.",
   "start_url": "/Trabajocontrol/",
   "scope": "/Trabajocontrol/",
   "display": "standalone",
+  "orientation": "portrait",
+  "lang": "es",
+  "dir": "ltr",
   "background_color": "#ffffff",
   "theme_color": "#1565c0",
-  "description": "Gestiona clientes, trabajos, presupuestos, facturas y gastos desde tu móvil."
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/Trabajocontrol/launchericon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/Trabajocontrol/launchericon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
