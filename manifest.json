@@ -1,0 +1,11 @@
+{
+  "name": "TrabajoControl",
+  "short_name": "TrabajoControl",
+  "id": "/Trabajocontrol/",
+  "start_url": "/Trabajocontrol/",
+  "scope": "/Trabajocontrol/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1565c0",
+  "description": "Gestiona clientes, trabajos, presupuestos, facturas y gastos desde tu móvil."
+}
