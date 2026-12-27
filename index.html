@@ -500,5 +500,12 @@ function render(){
 }
 tFecha.value=hoy();gFecha.value=hoy();aFecha.value=hoy();cargarAjustes();render();
 </script>
+ <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/Trabajocontrol/service-worker.js");
+  });
+}
+</script>
 </body>
 </html>
