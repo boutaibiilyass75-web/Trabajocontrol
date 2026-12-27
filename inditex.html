@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrabajoControl PRO</title>
+<style>
+:root{--blue:#2463eb;--dark:#14213a;--bg:#f3f5fa;--muted:#758198;--line:#e5e9f1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,sans-serif}
+header{background:var(--dark);color:white;padding:22px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#bdc9dc;font-size:13px}
+.layout{max-width:1100px;margin:auto;padding:16px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+button{border:0;border-radius:9px;padding:11px 13px;font-weight:bold;cursor:pointer}
+nav button{background:#e3e9f3;color:var(--dark)}
+nav button.active,.primary{background:var(--blue);color:white}
+.panel,.stat{background:white;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 9px #17203308}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat small{color:var(--muted)}
+.stat strong{display:block;font-size:22px;margin-top:8px;overflow-wrap:anywhere}
+h2{font-size:18px;margin:0 0 15px}
+h3{font-size:15px}
+label{display:block;font-size:13px;font-weight:bold;margin-top:9px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d9e0eb;border-radius:9px;margin:6px 0 10px;font-size:15px;background:white;color:var(--dark)}
+textarea{min-height:75px;resize:vertical}
+.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin:10px 0;background:white}
+.item strong{font-size:15px}
+.muted{color:var(--muted);font-size:13px;margin-top:5px}
+.money{font-weight:bold;color:var(--blue);margin-top:7px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.actions button{font-size:12px;padding:9px}
+.edit{background:#e8f0ff;color:#1854b5}
+.danger{background:#ffebeb;color:#b42318}
+.good{background:#e3f7eb;color:#14733b}
+.neutral{background:#edf0f5;color:#39465c}
+.hidden{display:none!important}
+.empty{text-align:center;padding:22px;color:#8994a6}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bar{height:12px;background:#e8edf5;border-radius:20px;overflow:hidden;margin-top:7px}
+.bar div{height:100%;background:var(--blue)}
+.tag{font-size:11px;padding:5px 8px;border-radius:20px;background:#edf1f8;display:inline-block}
+.tag.goodtag{background:#e2f6e9;color:#14733b}
+.tag.wait{background:#fff1d9;color:#916000}
+.notice{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#8994a6;font-size:12px;padding:20px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+@media print{
+ body{background:white}
+ header,nav,footer,.no-print{display:none!important}
+ .layout{max-width:none;padding:0}
+ .panel,.item{box-shadow:none}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>📋 TrabajoControl PRO</h1>
+<p>Gestiona tu negocio desde un solo lugar.</p>
+</header>
+<div class="layout">
+<section class="stats">
+<div class="stat"><small>Clientes</small><strong id="sClientes">0</strong></div>
+<div class="stat"><small>Trabajos</small><strong id="sTrabajos">0</strong></div>
+<div class="stat"><small>Ingresos cobrados</small><strong id="sIngresos">0 €</strong></div>
+<div class="stat"><small>Por cobrar</small><strong id="sPendiente">0 €</strong></div>
+</section>
+
+<nav class="no-print">
+<button class="active" onclick="tab('inicio',this)">Inicio</button>
+<button onclick="tab('clientes',this)">Clientes</button>
+<button onclick="tab('trabajos',this)">Trabajos</button>
+<button onclick="tab('presupuestos',this)">Presupuestos</button>
+<button onclick="tab('facturas',this)">Facturas</button>
+<button onclick="tab('gastos',this)">Gastos</button>
+<button onclick="tab('agenda',this)">Agenda</button>
+<button onclick="tab('ajustes',this)">Ajustes</button>
+</nav>
+
+<section id="inicio">
+<div class="panel">
+<h2>📊 Resumen del negocio</h2>
+<div class="grid2">
+<div><small>Beneficio estimado total</small><h2 id="beneficio">0 €</h2></div>
+<div><small>Ingresos de este mes</small><h2 id="mes">0 €</h2></div>
+</div>
+<h3>Ingresos de los últimos 6 meses</h3>
+<div id="grafico"></div>
+</div>
+<div class="panel">
+<h2>⏰ Próximas citas</h2>
+<div id="inicioAgenda"></div>
+</div>
+<div class="panel">
+<h2>💰 Cobros pendientes</h2>
+<div id="inicioPendientes"></div>
+</div>
+<div class="panel">
+<h2>🕒 Últimos trabajos</h2>
+<div id="inicioTrabajos"></div>
+</div>
+</section>
+
+<section id="clientes" class="hidden">
+<div class="panel">
+<h2 id="tituloCliente">➕ Nuevo cliente</h2>
+<form id="formCliente">
+<label>Nombre</label><input id="cNombre" required placeholder="Nombre del cliente">
+<label>Teléfono</label><input id="cTelefono" type="tel" placeholder="Teléfono">
+<label>Email</label><input id="cEmail" type="email" placeholder="Correo electrónico">
+<label>Dirección</label><input id="cDireccion" placeholder="Dirección">
+<label>Notas</label><textarea id="cNotas" placeholder="Información adicional"></textarea>
+<button class="primary">Guardar cliente</button>
+<button type="button" class="neutral hidden" id="cancelarCliente" onclick="resetCliente()">Cancelar</button>
+</form>
+</div>
+<div class="panel">
+<h2>Mis clientes</h2>
+<input id="buscarCliente" placeholder="🔎 Buscar cliente..." oninput="renderClientes()">
+<div id="listaClientes"></div>
+</div>
+</section>
+
+<section id="trabajos" class="hidden">
+<div class="panel">
+<h2 id="tituloTrabajo">➕ Nuevo trabajo</h2>
+<form id="formTrabajo">
+<label>Descripción</label><input id="tDescripcion" required placeholder="Ej. Reparación de instalación">
+<label>Cliente</label><select id="tCliente" required></select>
+<div class="grid2">
+<div><label>Precio (€)</label><input id="tPrecio" type="number" min="0" step=".01" required></div>
+<div><label>Fecha</label><input id="tFecha" type="date" required></div>
+</div>
+<label>Estado</label>
+<select id="tEstado">
+<option value="pendiente">Pendiente</option>
+<option value="progreso">En progreso</option>
+<option value="terminado">Terminado</option>
+<option value="cobrado">Cobrado</option>
+</select>
+<label>Notas</label><textarea id="tNotas" placeholder="Detalles del trabajo"></textarea>
+<button class="primary">Guardar trabajo</button>
+<button type="button" class="neutral hidden" id="cancelarTrabajo" onclick="resetTrabajo()">Cancelar</button>
+</form>
+</div>
+<div class="panel">
+<h2>Historial de trabajos</h2>
+<input id="buscarTrabajo" placeholder="🔎 Buscar..." oninput="renderTrabajos()">
+<div id="listaTrabajos"></div>
+</div>
+</section>
+
+<section id="presupuestos" class="hidden">
+<div class="panel">
+<h2 id="tituloPresupuesto">📄 Nuevo presupuesto</h2>
+<form id="formPresupuesto">
+<label>Cliente</label><select id="pCliente" required></select>
+<label>Descripción</label><input id="pDescripcion" required placeholder="Trabajo que se realizará">
+<div class="grid2">
+<div><label>Importe (€)</label><input id="pPrecio" type="number" min="0" step=".01" required></div>
+<div><label>Validez (días)</label><input id="pValidez" type="number" min="1" value="15"></div>
+</div>
+<label>Notas y condiciones</label><textarea id="pNotas"></textarea>
+<button class="primary">Guardar presupuesto</button>
+<button type="button" class="neutral hidden" id="cancelarPresupuesto" onclick="resetPresupuesto()">Cancelar</button>
+</form>
+</div>
+<div class="panel">
+<h2>Mis presupuestos</h2>
+<div id="listaPresupuestos"></div>
+</div>
+</section>
+
+<section id="facturas" class="hidden">
+<div class="panel">
+<h2>🧾 Facturas</h2>
+<p class="notice">Puedes generar una factura imprimible a partir de un trabajo. Completa los datos de tu negocio en Ajustes antes de utilizarla.</p>
+<div id="listaFacturas"></div>
+</div>
+<div class="panel">
+<h2>Historial de facturas</h2>
+<div id="historialFacturas"></div>
+</div>
+</section>
+
+<section id="gastos" class="hidden">
+<div class="panel">
+<h2 id="tituloGasto">➕ Registrar gasto</h2>
+<form id="formGasto">
+<label>Concepto</label><input id="gConcepto" required placeholder="Ej. Materiales">
+<div class="grid2">
+<div><label>Importe (€)</label><input id="gImporte" type="number" min="0" step=".01" required></div>
+<div><label>Fecha</label><input id="gFecha" type="date" required></div>
+</div>
+<label>Categoría</label>
+<select id="gCategoria">
+<option>Materiales</option><option>Transporte</option><option>Herramientas</option><option>Alquiler</option><option>Otros</option>
+</select>
+<button class="primary">Guardar gasto</button>
+<button type="button" class="neutral hidden" id="cancelarGasto" onclick="resetGasto()">Cancelar</button>
+</form>
+</div>
+<div class="panel">
+<h2>Gastos registrados</h2>
+<div id="listaGastos"></div>
+</div>
+</section>
+
+<section id="agenda" class="hidden">
+<div class="panel">
+<h2 id="tituloCita">📅 Nueva cita</h2>
+<form id="formCita">
+<label>Descripción</label><input id="aTitulo" required placeholder="Ej. Visita a cliente">
+<label>Cliente</label><select id="aCliente"></select>
+<div class="grid2">
+<div><label>Fecha</label><input id="aFecha" type="date" required></div>
+<div><label>Hora</label><input id="aHora" type="time"></div>
+</div>
+<label>Notas</label><textarea id="aNotas"></textarea>
+<button class="primary">Guardar cita</button>
+<button type="button" class="neutral hidden" id="cancelarCita" onclick="resetCita()">Cancelar</button>
+</form>
+</div>
+<div class="panel">
+<h2>Calendario de citas</h2>
+<div id="listaCitas"></div>
+</div>
+</section>
+
+<section id="ajustes" class="hidden">
+<div class="panel">
+<h2>🏢 Datos de tu negocio</h2>
+<form id="formAjustes">
+<label>Nombre comercial</label><input id="negocio" placeholder="Mi negocio">
+<label>Teléfono</label><input id="negTelefono" placeholder="Teléfono">
+<label>Email</label><input id="negEmail" type="email" placeholder="Email">
+<label>Dirección</label><input id="negDireccion" placeholder="Dirección">
+<label>NIF/CIF</label><input id="negNif" placeholder="Identificación fiscal">
+<button class="primary">Guardar datos</button>
+</form>
+</div>
+<div class="panel">
+<h2>💾 Copia de seguridad</h2>
+<p class="notice">Descarga una copia de tus datos o restaura una copia anterior.</p>
+<button class="primary" onclick="exportar()">Descargar copia</button>
+<label>Importar copia de seguridad</label>
+<input type="file" id="archivoImportar" accept=".json,application/json">
+<button class="neutral" onclick="importar()">Restaurar copia</button>
+</div>
+<div class="panel">
+<h2>⚠️ Datos</h2>
+<p class="notice">Los datos se guardan en este navegador. Borrar los datos del navegador puede hacer que se pierdan. Descarga copias de seguridad con frecuencia.</p>
+<button class="danger" onclick="borrarTodo()">Borrar todos los datos</button>
+</div>
+</section>
+</div>
+<footer>TrabajoControl PRO · Aplicación local</footer>
+
+<script>
+const hoy=()=>new Date().toISOString().slice(0,10);
+const leer=(k,d=[])=>{try{return JSON.parse(localStorage.getItem("tcpro_"+k))??d}catch{return d}};
+let db={
+clientes:leer("clientes"),
+trabajos:leer("trabajos"),
+presupuestos:leer("presupuestos"),
+gastos:leer("gastos"),
+citas:leer("citas"),
+facturas:leer("facturas"),
+ajustes:leer("ajustes",{})
+};
+let edit={cliente:null,trabajo:null,presupuesto:null,gasto:null,cita:null};
+
+function guardar(){
+ Object.keys(db).forEach(k=>localStorage.setItem("tcpro_"+k,JSON.stringify(db[k])));
+ render();
+}
+function eur(n){return Number(n||0).toLocaleString("es-ES",{style:"currency",currency:"EUR"});}
+function safe(s){return String(s??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));}
+function id(){return Date.now()+Math.floor(Math.random()*1000);}
+function cliente(id){return db.clientes.find(c=>c.id===Number(id))?.nombre||"Cliente eliminado";}
+function opciones(idActual){
+ return '<option value="">Sin cliente</option>'+db.clientes.map(c=>`<option value="${c.id}" ${c.id===Number(idActual)?"selected":""}>${safe(c.nombre)}</option>`).join("");
+}
+function tab(id,b){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+ b.classList.add("active");
+}
+function botones(id,editar,borrar){
+ return `<div class="actions"><button class="edit" onclick="${editar}(${id})">✏️ Editar</button><button class="danger" onclick="${borrar}(${id})">🗑 Eliminar</button></div>`;
+}
+
+// CLIENTES
+document.getElementById("formCliente").onsubmit=e=>{
+ e.preventDefault();
+ let c={id:edit.cliente??id(),nombre:cNombre.value.trim(),telefono:cTelefono.value.trim(),email:cEmail.value.trim(),direccion:cDireccion.value.trim(),notas:cNotas.value.trim()};
+ if(edit.cliente!==null)db.clientes=db.clientes.map(x=>x.id===edit.cliente?c:x);else db.clientes.push(c);
+ resetCliente();guardar();
+};
+function resetCliente(){edit.cliente=null;formCliente.reset();tituloCliente.textContent="➕ Nuevo cliente";cancelarCliente.classList.add("hidden");}
+function renderClientes(){
+ let q=buscarCliente.value.toLowerCase();
+ listaClientes.innerHTML=db.clientes.filter(c=>(c.nombre+" "+c.telefono+" "+c.email).toLowerCase().includes(q)).map(c=>`
+ <div class="item"><strong>${safe(c.nombre)}</strong><div class="muted">📞 ${safe(c.telefono||"Sin teléfono")} · ${safe(c.email||"Sin email")}</div><div class="muted">${safe(c.direccion)}</div>${botones(c.id,"editarCliente","eliminarCliente")}</div>`).join("")||'<div class="empty">No hay clientes.</div>';
+}
+function editarCliente(i){
+ let c=db.clientes.find(x=>x.id===i);if(!c)return;
+ edit.cliente=i;cNombre.value=c.nombre;cTelefono.value=c.telefono;cEmail.value=c.email;cDireccion.value=c.direccion;cNotas.value=c.notas;
+ tituloCliente.textContent="Editar cliente";cancelarCliente.classList.remove("hidden");window.scrollTo(0,0);
+}
+function eliminarCliente(i){
+ if(db.trabajos.some(t=>t.clienteId===i)||db.presupuestos.some(p=>p.clienteId===i)||db.citas.some(a=>a.clienteId===i))return alert("Este cliente tiene trabajos, presupuestos o citas. Elimina o modifica primero esos registros.");
+ if(confirm("¿Eliminar este cliente?")){db.clientes=db.clientes.filter(c=>c.id!==i);guardar();}
+}
+
+// TRABAJOS
+document.getElementById("formTrabajo").onsubmit=e=>{
+ e.preventDefault();
+ let t={id:edit.trabajo??id(),descripcion:tDescripcion.value.trim(),clienteId:Number(tCliente.value),precio:Number(tPrecio.value),fecha:tFecha.value,estado:tEstado.value,notas:tNotas.value.trim()};
+ if(edit.trabajo!==null)db.trabajos=db.trabajos.map(x=>x.id===edit.trabajo?t:x);else db.trabajos.push(t);
+ resetTrabajo();guardar();
+};
+function resetTrabajo(){edit.trabajo=null;formTrabajo.reset();tFecha.value=hoy();tituloTrabajo.textContent="➕ Nuevo trabajo";cancelarTrabajo.classList.add("hidden");}
+function renderTrabajos(){
+ let q=buscarTrabajo.value.toLowerCase();
+ listaTrabajos.innerHTML=db.trabajos.filter(t=>(t.descripcion+" "+cliente(t.clienteId)).toLowerCase().includes(q)).sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(t=>`
+ <div class="item"><strong>${safe(t.descripcion)}</strong><div class="muted">${safe(cliente(t.clienteId))} · ${safe(t.fecha)}</div><div class="money">${eur(t.precio)}</div><span class="tag ${t.estado==="cobrado"?"goodtag":t.estado==="pendiente"?"wait":""}">${safe(t.estado)}</span><div class="muted">${safe(t.notas)}</div>
+ <div class="actions"><button class="good" onclick="cambiarEstado(${t.id},'cobrado')">Marcar cobrado</button><button class="edit" onclick="cambiarEstado(${t.id},'terminado')">Terminado</button><button class="neutral" onclick="crearFactura(${t.id})">Crear factura</button></div>${botones(t.id,"editarTrabajo","eliminarTrabajo")}</div>`).join("")||'<div class="empty">No hay trabajos.</div>';
+}
+function editarTrabajo(i){
+ let t=db.trabajos.find(x=>x.id===i);if(!t)return;
+ edit.trabajo=i;tDescripcion.value=t.descripcion;tCliente.value=t.clienteId;tPrecio.value=t.precio;tFecha.value=t.fecha;tEstado.value=t.estado;tNotas.value=t.notas;
+ tituloTrabajo.textContent="Editar trabajo";cancelarTrabajo.classList.remove("hidden");window.scrollTo(0,0);
+}
+function cambiarEstado(i,e){let t=db.trabajos.find(x=>x.id===i);if(t){t.estado=e;guardar();}}
+function eliminarTrabajo(i){if(confirm("¿Eliminar este trabajo?")){db.trabajos=db.trabajos.filter(t=>t.id!==i);guardar();}}
+ 
+// PRESUPUESTOS
+document.getElementById("formPresupuesto").onsubmit=e=>{
+ e.preventDefault();
+ let p={id:edit.presupuesto??id(),clienteId:Number(pCliente.value),descripcion:pDescripcion.value.trim(),precio:Number(pPrecio.value),validez:Number(pValidez.value),fecha:hoy(),notas:pNotas.value,estado:"Pendiente"};
+ if(edit.presupuesto!==null)db.presupuestos=db.presupuestos.map(x=>x.id===edit.presupuesto?p:x);else db.presupuestos.push(p);
+ resetPresupuesto();guardar();
+};
+function resetPresupuesto(){edit.presupuesto=null;formPresupuesto.reset();pValidez.value=15;tituloPresupuesto.textContent="📄 Nuevo presupuesto";cancelarPresupuesto.classList.add("hidden");}
+function renderPresupuestos(){
+ listaPresupuestos.innerHTML=db.presupuestos.map(p=>`
+ <div class="item"><strong>${safe(p.descripcion)}</strong><div class="muted">${safe(cliente(p.clienteId))} · ${safe(p.fecha)}</div><div class="money">${eur(p.precio)}</div><span class="tag">${safe(p.estado)}</span><div class="muted">${safe(p.notas)}</div>
+ <div class="actions"><button class="good" onclick="aceptarPresupuesto(${p.id})">Aceptar</button><button class="edit" onclick="editarPresupuesto(${p.id})">Editar</button><button class="neutral" onclick="imprimirPresupuesto(${p.id})">Imprimir</button><button class="danger" onclick="eliminarPresupuesto(${p.id})">Eliminar</button></div></div>`).join("")||'<div class="empty">No hay presupuestos.</div>';
+}
+function editarPresupuesto(i){
+ let p=db.presupuestos.find(x=>x.id===i);if(!p)return;
+ edit.presupuesto=i;pCliente.value=p.clienteId;pDescripcion.value=p.descripcion;pPrecio.value=p.precio;pValidez.value=p.validez;pNotas.value=p.notas;
+ tituloPresupuesto.textContent="Editar presupuesto";cancelarPresupuesto.classList.remove("hidden");window.scrollTo(0,0);
+}
+function aceptarPresupuesto(i){
+ let p=db.presupuestos.find(x=>x.id===i);if(!p)return;
+ if(!confirm("¿Aceptar y convertir este presupuesto en un trabajo pendiente?"))return;
+ db.trabajos.push({id:id(),descripcion:p.descripcion,clienteId:p.clienteId,precio:p.precio,fecha:hoy(),estado:"pendiente",notas:"Creado desde presupuesto"});
+ p.estado="Aceptado";guardar();
+}
+function eliminarPresupuesto(i){if(confirm("¿Eliminar presupuesto?")){db.presupuestos=db.presupuestos.filter(p=>p.id!==i);guardar();}}
+function imprimirPresupuesto(i){
+ let p=db.presupuestos.find(x=>x.id===i);if(!p)return;
+ imprimirDocumento("PRESUPUESTO",p,cliente(p.clienteId));
+}
+
+// GASTOS
+document.getElementById("formGasto").onsubmit=e=>{
+ e.preventDefault();
+ let g={id:edit.gasto??id(),concepto:gConcepto.value.trim(),importe:Number(gImporte.value),fecha:gFecha.value,categoria:gCategoria.value};
+ if(edit.gasto!==null)db.gastos=db.gastos.map(x=>x.id===edit.gasto?g:x);else db.gastos.push(g);
+ resetGasto();guardar();
+};
+function resetGasto(){edit.gasto=null;formGasto.reset();gFecha.value=hoy();tituloGasto.textContent="➕ Registrar gasto";cancelarGasto.classList.add("hidden");}
+function renderGastos(){
+ listaGastos.innerHTML=db.gastos.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(g=>`
+ <div class="item"><strong>${safe(g.concepto)}</strong><div class="muted">${safe(g.categoria)} · ${safe(g.fecha)}</div><div class="money">${eur(g.importe)}</div>${botones(g.id,"editarGasto","eliminarGasto")}</div>`).join("")||'<div class="empty">No hay gastos.</div>';
+}
+function editarGasto(i){let g=db.gastos.find(x=>x.id===i);if(!g)return;edit.gasto=i;gConcepto.value=g.concepto;gImporte.value=g.importe;gFecha.value=g.fecha;gCategoria.value=g.categoria;tituloGasto.textContent="Editar gasto";cancelarGasto.classList.remove("hidden");window.scrollTo(0,0);}
+function eliminarGasto(i){if(confirm("¿Eliminar gasto?")){db.gastos=db.gastos.filter(g=>g.id!==i);guardar();}}
+
+// AGENDA
+document.getElementById("formCita").onsubmit=e=>{
+ e.preventDefault();
+ let a={id:edit.cita??id(),titulo:aTitulo.value.trim(),clienteId:Number(aCliente.value),fecha:aFecha.value,hora:aHora.value,notas:aNotas.value.trim()};
+ if(edit.cita!==null)db.citas=db.citas.map(x=>x.id===edit.cita?a:x);else db.citas.push(a);
+ resetCita();guardar();
+};
+function resetCita(){edit.cita=null;formCita.reset();aFecha.value=hoy();tituloCita.textContent="📅 Nueva cita";cancelarCita.classList.add("hidden");}
+function renderCitas(){
+ listaCitas.innerHTML=db.citas.slice().sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)).map(a=>`
+ <div class="item"><strong>${safe(a.titulo)}</strong><div class="muted">${safe(cliente(a.clienteId))} · ${safe(a.fecha)} ${safe(a.hora)}</div><div class="muted">${safe(a.notas)}</div>${botones(a.id,"editarCita","eliminarCita")}</div>`).join("")||'<div class="empty">No hay citas.</div>';
+}
+function editarCita(i){let a=db.citas.find(x=>x.id===i);if(!a)return;edit.cita=i;aTitulo.value=a.titulo;aCliente.value=a.clienteId||"";aFecha.value=a.fecha;aHora.value=a.hora;aNotas.value=a.notas;tituloCita.textContent="Editar cita";cancelarCita.classList.remove("hidden");window.scrollTo(0,0);}
+function eliminarCita(i){if(confirm("¿Eliminar cita?")){db.citas=db.citas.filter(a=>a.id!==i);guardar();}}
+
+// FACTURAS
+function crearFactura(i){
+ let t=db.trabajos.find(x=>x.id===i);if(!t)return;
+ if(db.facturas.some(f=>f.trabajoId===i))return alert("Este trabajo ya tiene una factura registrada.");
+ let numero="F-"+new Date().getFullYear()+"-"+String(db.facturas.length+1).padStart(4,"0");
+ db.facturas.push({id:id(),numero,trabajoId:i,fecha:hoy(),estado:"Emitida"});
+ guardar();alert("Factura registrada. Puedes imprimirla desde Facturas.");
+}
+function renderFacturas(){
+ let pendientes=db.trabajos.filter(t=>!db.facturas.some(f=>f.trabajoId===t.id));
+ listaFacturas.innerHTML=pendientes.map(t=>`<div class="item"><strong>${safe(t.descripcion)}</strong><div class="muted">${safe(cliente(t.clienteId))} · ${eur(t.precio)}</div><button class="primary" onclick="crearFactura(${t.id})">Crear factura</button></div>`).join("")||'<div class="empty">Todos los trabajos tienen factura registrada.</div>';
+ historialFacturas.innerHTML=db.facturas.map(f=>{
+ let t=db.trabajos.find(x=>x.id===f.trabajoId);
+ return `<div class="item"><strong>${safe(f.numero)}</strong><div class="muted">${safe(f.fecha)} · ${safe(t?.descripcion||"Trabajo")}</div><div class="money">${eur(t?.precio||0)}</div><div class="actions"><button class="primary" onclick="imprimirFactura(${f.id})">Imprimir factura</button><button class="danger" onclick="eliminarFactura(${f.id})">Eliminar registro</button></div></div>`;
+ }).join("")||'<div class="empty">No hay facturas.</div>';
+}
+function eliminarFactura(i){if(confirm("¿Eliminar el registro de factura?")){db.facturas=db.facturas.filter(f=>f.id!==i);guardar();}}
+function imprimirFactura(i){
+ let f=db.facturas.find(x=>x.id===i),t=db.trabajos.find(x=>x.id===f.trabajoId);if(!t)return;
+ imprimirDocumento("FACTURA",f,cliente(t.clienteId),t);
+}
+function imprimirDocumento(tipo,doc,nombreCliente,trabajo){
+ let a=db.ajustes;
+ let descripcion=trabajo?.descripcion||doc.descripcion;
+ let importe=trabajo?.precio??doc.precio;
+ let numero=doc.numero||("P-"+doc.id);
+ let win=window.open("","_blank");
+ if(!win)return alert("Permite las ventanas emergentes para imprimir.");
+ win.document.write(`<!DOCTYPE html><html><head><title>${tipo}</title><style>body{font-family:Arial;padding:35px;color:#222}h1{color:#245bd1}hr{border:0;border-top:1px solid #ddd;margin:25px 0}.total{font-size:22px;font-weight:bold;text-align:right;margin-top:35px}.small{color:#777;font-size:13px}</style></head><body>
+ <h1>${safe(a.negocio||"Mi negocio")}</h1>
+ <p>${safe(a.negDireccion||"")}<br>${safe(a.negTelefono||"")}<br>${safe(a.negEmail||"")}<br>${safe(a.negNif||"")}</p>
+ <hr><h2>${tipo} ${safe(numero)}</h2>
+ <p><b>Cliente:</b> ${safe(nombreCliente)}</p>
+ <p><b>Fecha:</b> ${safe(doc.fecha)}</p>
+ <p><b>Concepto:</b> ${safe(descripcion)}</p>
+ <div class="total">Total: ${eur(importe)}</div>
+ <hr><p class="small">Documento generado con TrabajoControl. Revisa los requisitos fiscales antes de emitirlo oficialmente.</p>
+ <script>window.onload=()=>window.print();<\/script></body></html>`);
+ win.document.close();
+}
+
+// AJUSTES
+function cargarAjustes(){
+ negocio.value=db.ajustes.negocio||"";negTelefono.value=db.ajustes.telefono||"";negEmail.value=db.ajustes.email||"";negDireccion.value=db.ajustes.direccion||"";negNif.value=db.ajustes.nif||"";
+}
+document.getElementById("formAjustes").onsubmit=e=>{
+ e.preventDefault();db.ajustes={negocio:negocio.value,telefono:negTelefono.value,email:negEmail.value,direccion:negDireccion.value,nif:negNif.value};guardar();alert("Datos guardados.");
+};
+function exportar(){
+ let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="copia-trabajocontrol.json";a.click();URL.revokeObjectURL(url);
+}
+function importar(){
+ let f=archivoImportar.files[0];if(!f)return alert("Selecciona primero un archivo.");
+ let r=new FileReader();
+ r.onload=()=>{
+ try{
+ let x=JSON.parse(r.result);
+ for(let k of ["clientes","trabajos","presupuestos","gastos","citas","facturas"])if(!Array.isArray(x[k]))throw Error();
+ if(!x.ajustes||typeof x.ajustes!=="object")x.ajustes={};
+ if(!confirm("La importación reemplazará tus datos actuales. ¿Continuar?"))return;
+ db=x;guardar();cargarAjustes();alert("Copia restaurada.");
+ }catch(e){alert("El archivo no es una copia válida de TrabajoControl.");}
+ };
+ r.readAsText(f);
+}
+function borrarTodo(){
+ if(!confirm("¿Seguro que quieres borrar TODOS tus datos? Descarga una copia antes si la necesitas."))return;
+ if(!confirm("Última confirmación: esta acción no se puede deshacer."))return;
+ Object.keys(db).forEach(k=>localStorage.removeItem("tcpro_"+k));
+ db={clientes:[],trabajos:[],presupuestos:[],gastos:[],citas:[],facturas:[],ajustes:{}};
+ guardar();cargarAjustes();
+}
+
+// INICIO Y ESTADÍSTICAS
+function renderInicio(){
+ let cobrados=db.trabajos.filter(t=>t.estado==="cobrado").reduce((s,t)=>s+Number(t.precio),0);
+ let gastos=db.gastos.reduce((s,g)=>s+Number(g.importe),0);
+ let pendientes=db.trabajos.filter(t=>t.estado!=="cobrado").reduce((s,t)=>s+Number(t.precio),0);
+ sClientes.textContent=db.clientes.length;sTrabajos.textContent=db.trabajos.length;
+ sIngresos.textContent=eur(cobrados);sPendiente.textContent=eur(pendientes);
+ beneficio.textContent=eur(cobrados-gastos);
+ let d=new Date(),m=d.getMonth(),y=d.getFullYear();
+ mes.textContent=eur(db.trabajos.filter(t=>t.estado==="cobrado").filter(t=>{let x=new Date(t.fecha+"T12:00:00");return x.getMonth()===m&&x.getFullYear()===y;}).reduce((s,t)=>s+Number(t.precio),0));
+ let arr=[];
+ for(let i=5;i>=0;i--){
+ let x=new Date(y,m-i,1),v=db.trabajos.filter(t=>t.estado==="cobrado").filter(t=>{let z=new Date(t.fecha+"T12:00:00");return z.getMonth()===x.getMonth()&&z.getFullYear()===x.getFullYear();}).reduce((s,t)=>s+Number(t.precio),0);
+ arr.push({label:x.toLocaleDateString("es-ES",{month:"short",year:"2-digit"}),v});
+ }
+ let max=Math.max(1,...arr.map(x=>x.v));
+ grafico.innerHTML=arr.map(x=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between"><small>${safe(x.label)}</small><b>${eur(x.v)}</b></div><div class="bar"><div style="width:${x.v/max*100}%"></div></div></div>`).join("");
+ inicioPendientes.innerHTML=db.trabajos.filter(t=>t.estado!=="cobrado").map(t=>`<div class="item"><strong>${safe(t.descripcion)}</strong><div class="muted">${safe(cliente(t.clienteId))}</div><div class="money">${eur(t.precio)}</div><button class="good" onclick="cambiarEstado(${t.id},'cobrado')">Marcar cobrado</button></div>`).join("")||'<div class="empty">No hay cobros pendientes.</div>';
+ inicioTrabajos.innerHTML=db.trabajos.slice().sort((a,b)=>b.id-a.id).slice(0,5).map(t=>`<div class="item"><strong>${safe(t.descripcion)}</strong><div class="muted">${safe(cliente(t.clienteId))} · ${safe(t.fecha)}</div></div>`).join("")||'<div class="empty">Todavía no hay trabajos.</div>';
+ inicioAgenda.innerHTML=db.citas.filter(a=>a.fecha>=hoy()).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)).slice(0,5).map(a=>`<div class="item"><strong>${safe(a.titulo)}</strong><div class="muted">${safe(a.fecha)} ${safe(a.hora)} · ${safe(cliente(a.clienteId))}</div></div>`).join("")||'<div class="empty">No hay próximas citas.</div>';
+}
+function render(){
+ tCliente.innerHTML=opciones();pCliente.innerHTML=opciones();aCliente.innerHTML=opciones();
+ renderClientes();renderTrabajos();renderPresupuestos();renderGastos();renderCitas();renderFacturas();renderInicio();
+}
+tFecha.value=hoy();gFecha.value=hoy();aFecha.value=hoy();cargarAjustes();render();
+</script>
+</body>
+</html>
